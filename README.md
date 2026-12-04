@@ -2,8 +2,6 @@
 
 A personal AI second brain that runs on a Mac mini (Apple M4, 16GB). Notes live in an Obsidian vault as plain markdown, and small agents keep it organized while I sleep.
 
-Based on [Project 1 of the Python AI Native tutorials](../Development/tutorials/projects/01-ai-second-brain.md).
-
 ## What it does
 
 - **Vault:** a folder of markdown files with YAML frontmatter, its own git repo. No lock-in: delete this project and the notes still work.
