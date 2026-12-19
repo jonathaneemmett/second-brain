@@ -1,8 +1,11 @@
 """The vault: plain markdown files in a git repo. Everything else goes through here."""
 
 import fcntl
+import os
 import re
 import subprocess
+import tempfile
+import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -141,3 +144,80 @@ class Vault:
                 return False
             self._git("commit", "-m", message)
             return True
+    # -- reading -------------------------------------------------------------
+    def read(self, rel: str) -> Note:
+        full = self.resolve(rel)
+        if full.suffix != ".md" or not full.is_file():
+            raise VaultError(f"not a markdown note: {rel!r}")
+        meta, body = split_frontmatter(full.read_text(encoding="utf-8"))
+        return Note(path=full.relative_to(self.root).as_posix(), body=body, meta=meta)
+
+    def list_notes(self, folders: tuple[str, ...] | None = None) -> list[str]:
+        out = []
+        for path in sorted(self.root.rglob("*.md")):
+            rel = path.relative_to(self.root)
+            if any(p in SKIP_DIRS or p.startswith(".") for p in rel.parts):
+                continue
+            if folders and rel.parts[0] not in folders:
+                continue
+            out.append(rel.as_posix())
+        return out
+
+    def find_by_stem(self, stem: str) -> str | None:
+        wanted = stem.strip().lower()
+        for rel in self.list_notes():
+            if Path(rel).stem.lower() == wanted:
+                return rel
+        return None
+
+    def recent(self, hours: float, folders: tuple[str, ...] | None = None) -> list[str]:
+        cutoff = time.time() - hours * 3600
+        return [
+            rel for rel in self.list_notes(folders) if (self.root / rel).stat().st_mtime >= cutoff
+        ]
+
+    def search(self, query: str, limit: int = 5) -> list[tuple[int, str]]:
+        terms = [t for t in re.findall(r"\w+", query.lower()) if len(t) > 1]
+        if not terms:
+            return []
+        scored = []
+        
+        for rel in self.list_notes():
+            if rel.startswith((ARCHIVE + "/", DREAMS + "/")):
+                continue  # proposals and archived notes are not knowledge
+            note = self.read(rel)
+            title = note.stem.lower()
+            tags = " ".join(str(t) for t in note.meta.get("tags", []) or []).lower()
+            body = note.body.lower()
+            score = sum(3 * (t in title) + 2 * (t in tags) + min(body.count(t), 5) for t in terms)
+            if score:
+                scored.append((score, rel))
+        scored.sort(key=lambda s: (-s[0], s[1]))
+        return scored[:limit]
+
+    # -- writing -------------------------------------------------------------
+    def write(self, note: Note) -> None:
+        """Write atomically: a crash mid-write never leaves half a note."""
+        full = self.resolve(note.path)
+        full.parent.mkdir(parents=True, exist_ok=True)
+        text = join_frontmatter(note.meta, note.body)
+        fd, tmp = tempfile.mkstemp(dir=full.parent, prefix=".tmp-", suffix=".md")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(text)
+            os.replace(tmp, full)
+        except BaseException:
+            Path(tmp).unlink(missing_ok=True)
+            raise
+
+    def move(self, src: str, dst: str) -> str:
+        """Move a note, picking a free name if dst is taken. Returns the final path."""
+        source = self.resolve(src)
+        target = self.resolve(dst)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        n = 2
+        while target.exists():
+            target = target.with_name(f"{Path(dst).stem} {n}{Path(dst).suffix}")
+            n += 1
+        os.replace(source, target)
+        return target.relative_to(self.root).as_posix()
