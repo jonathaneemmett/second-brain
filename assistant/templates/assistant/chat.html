@@ -1,0 +1,40 @@
+{% extends "assistant/base.html" %}
+
+{% block content %}
+<header>
+  <strong>Second Brain</strong>
+  <span>
+    <form method="post" action="{% url 'new_chat' %}">
+      {% csrf_token %}
+      <button type="submit">New chat</button>
+    </form>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit">Log out</button>
+    </form>
+  </span>
+</header>
+
+{% for message in messages %}
+  <p class="error" role="alert">{{ message }}</p>
+{% endfor %}
+
+<section aria-label="Conversation">
+  {% for m in transcript %}
+    <div class="msg {{ m.role }}">
+      <small>{{ m.get_role_display }}</small>
+      {{ m.content|linebreaksbr }}
+    </div>
+  {% empty %}
+    <p class="empty">Nothing here yet. Tell me something to remember, or ask about your notes.</p>
+  {% endfor %}
+</section>
+
+<form method="post" action="{% url 'chat' %}">
+  {% csrf_token %}
+  <label for="message" class="empty">Message</label>
+  <textarea id="message" name="message" rows="3" maxlength="2000"
+            required autofocus></textarea>
+  <p><button type="submit" class="primary">Send</button></p>
+</form>
+{% endblock %}

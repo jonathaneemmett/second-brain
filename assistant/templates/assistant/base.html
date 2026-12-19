@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Second Brain{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4;
+      --user: #e0e7ff; --bot: #f5f5f4; --err: #b91c1c; --accent: #4338ca;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1917; --fg: #fafaf9; --muted: #a8a29e; --line: #44403c;
+        --user: #312e81; --bot: #292524; --err: #f87171; --accent: #818cf8;
+      }
+    }
+    body { margin: 0; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 42rem; margin: 0 auto; padding: 1rem; }
+    header { display: flex; justify-content: space-between; align-items: center;
+             gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+    header form { display: inline; }
+    button { font: inherit; cursor: pointer; padding: .4rem .9rem;
+             border: 1px solid var(--line); border-radius: .4rem;
+             background: var(--bot); color: var(--fg); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    textarea, input { font: inherit; width: 100%; box-sizing: border-box;
+                      padding: .5rem; border: 1px solid var(--line);
+                      border-radius: .4rem; background: var(--bg); color: var(--fg); }
+    .msg { padding: .6rem .8rem; border-radius: .6rem; margin: .6rem 0; }
+    .msg.user { background: var(--user); }
+    .msg.assistant { background: var(--bot); }
+    .msg small { display: block; color: var(--muted); }
+    .error { color: var(--err); margin: .6rem 0; }
+    .empty { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

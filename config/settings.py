@@ -127,3 +127,8 @@ MAILERS = {
 
 # -- vault ----
 VAULT_PATH = Path(os.environ.get("VAULT_PATH", "vault")).expanduser()
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "")
+MAX_MESSAGES_PER_DAY = int(os.environ.get("MAX_MESSAGES_PER_DAY", "50"))
+LOGIN_REDIRECT_URL = "chat"
+LOGOUT_REDIRECT_URL = "login"
