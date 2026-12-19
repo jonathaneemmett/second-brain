@@ -51,6 +51,10 @@ def test_the_login_page_renders(client):
     assert b"Log in" in response.content
 
 
+def test_password_reset_pages_are_not_exposed(client):
+    assert client.get("/accounts/password_reset/").status_code == 404
+
+
 def test_logging_in_lands_on_the_chat_page(client, user):
     response = client.post("/accounts/login/", {"username": "tester", "password": "pw"})
     assert response.status_code == 302

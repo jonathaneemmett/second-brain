@@ -71,10 +71,14 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# Demo mode uses its own database and vault, whatever .env says, so it can
+# never touch your real notes or conversations.
+DEMO_MODE = os.environ.get("DEMO_MODE", "false").lower() == "true"
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": BASE_DIR / ("demo.sqlite3" if DEMO_MODE else "db.sqlite3"),
     }
 }
 
@@ -116,17 +120,11 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
-
 # -- vault ----
-VAULT_PATH = Path(os.environ.get("VAULT_PATH", "vault")).expanduser()
+if DEMO_MODE:
+    VAULT_PATH = BASE_DIR / "demo-vault"
+else:
+    VAULT_PATH = Path(os.environ.get("VAULT_PATH", "vault")).expanduser()
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "")
 MAX_MESSAGES_PER_DAY = int(os.environ.get("MAX_MESSAGES_PER_DAY", "50"))
