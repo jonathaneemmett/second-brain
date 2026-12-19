@@ -7,3 +7,8 @@ demo-vault/
 *.sqlite3
 media/
 .DS_Store
+
+.env
+.env.local
+.env.development
+.env.production
